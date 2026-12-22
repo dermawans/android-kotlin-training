@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">Katalog Kursus</string>
+
+    <!-- Beranda -->
+    <string name="label_cari">Cari kursus</string>
+    <string name="cd_cari">Cari kursus</string>
+    <string name="cd_tutup_cari">Tutup pencarian</string>
+    <string name="cd_gambar_kursus">Gambar kursus %1$s</string>
+    <string name="info_kursus">%1$s · %2$d materi · %3$s</string>
+    <string name="gratis">Gratis</string>
+    <string name="kosong">Kursus tidak ditemukan</string>
+
+    <!-- Form pendaftaran -->
+    <string name="judul_form">Form Pendaftaran</string>
+    <string name="cd_kembali">Kembali</string>
+    <string name="label_nama">Nama lengkap</string>
+    <string name="label_email">Email</string>
+    <string name="label_level">Level kemampuan</string>
+    <string name="label_setuju">Saya menyetujui syarat &amp; ketentuan</string>
+    <string name="error_nama">Nama minimal 3 karakter</string>
+    <string name="error_email">Format email tidak valid</string>
+    <string name="tombol_daftar">Daftar</string>
+    <string name="pendaftaran_berhasil">Berhasil mendaftar di %1$s</string>
+    <string name="dialog_batal_judul">Batalkan pendaftaran?</string>
+    <string name="dialog_batal_isi">Data yang sudah diisi akan hilang.</string>
+    <string name="dialog_batal_ya">Batalkan</string>
+    <string name="dialog_batal_tidak">Lanjut mengisi</string>
+
+    <!-- Urutan -->
+    <string name="cd_urutkan">Urutkan daftar</string>
+    <string name="judul_urutkan">Urutkan berdasarkan</string>
+    <string name="urut_judul">Judul (A–Z)</string>
+    <string name="urut_termurah">Termurah</string>
+    <string name="urut_terpopuler">Terpopuler</string>
+
+    <!-- Detail -->
+    <string name="judul_detail">Detail Kursus</string>
+    <string name="jumlah_materi">%1$d materi</string>
+    <string name="jumlah_peserta">%1$d peserta terdaftar</string>
+    <string name="selengkapnya">Selengkapnya</string>
+    <string name="lebih_sedikit">Lebih sedikit</string>
+    <string name="tombol_daftar_kursus">Daftar Kursus</string>
+    <string name="cd_tambah_favorit">Tambahkan ke favorit</string>
+    <string name="cd_hapus_favorit">Hapus dari favorit</string>
+
+    <!-- Tablet -->
+    <string name="pilih_kursus">Pilih kursus untuk melihat detail</string>
+</resources>

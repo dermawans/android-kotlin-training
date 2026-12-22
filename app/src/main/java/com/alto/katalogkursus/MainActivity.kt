@@ -1,0 +1,36 @@
+package com.alto.katalogkursus
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.alto.katalogkursus.ui.KatalogApp
+import com.alto.katalogkursus.ui.theme.KatalogKursusTheme
+/**
+ * Created by IntelliJ IDEA.
+ * Project : android-kotlin-training
+ * User: hendisantika
+ * Email: hendisantika@gmail.com
+ * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
+ * Date: 22/12/26
+ * Time: 05.59
+ */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            KatalogKursusTheme {
+                KatalogApp()
+            }
+        }
+    }
+}
