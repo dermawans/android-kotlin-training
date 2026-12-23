@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -19,6 +22,41 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+
+    // Satu codebase, dua environment. Build variant = flavor × build type (devDebug, prodRelease, ...).
+    // Flavor dev: server tiruan di dalam aplikasi (bawaan) atau backend Ktor sungguhan
+    // (github.com/KotlinID/android-kotlin-training-api), dipilih tanpa mengedit file ini:
+    //   ./gradlew installDevDebug -Pkatalog.mockApi=false
+    //   ./gradlew installDevDebug -Pkatalog.mockApi=false -Pkatalog.baseUrl=http://localhost:8080/  (HP + adb reverse)
+    //   ./gradlew installDevDebug -Pkatalog.mockApi=false -Pkatalog.baseUrl=https://training.jvm.my.id/  (API asli)
+    // Flavor prod selalu memakai API asli https://training.jvm.my.id/ (./gradlew installProdDebug).
+    val mockApi = providers.gradleProperty("katalog.mockApi").orElse("true").get().toBoolean()
+    val devBaseUrl = providers.gradleProperty("katalog.baseUrl").orElse("http://10.0.2.2:8080/").get()
+    require(devBaseUrl.endsWith("/")) { "katalog.baseUrl harus diakhiri \"/\" (Retrofit)" }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            // Backend lokal di laptop: dari emulator, localhost laptop = 10.0.2.2 (slide 17).
+            buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
+            // true = pakai server tiruan (MockWebServer) di dalam aplikasi; false = backend sungguhan di BASE_URL.
+            buildConfigField("boolean", "MOCK_API", "$mockApi")
+            buildConfigField("String", "ENV_LABEL", "\"DEV\"")
+            resValue("string", "app_name", "Kursus DEV")
+        }
+        create("prod") {
+            dimension = "env"
+            // API asli: backend Ktor di server dev (github.com/KotlinID/android-kotlin-training-api).
+            buildConfigField("String", "BASE_URL", "\"https://training.jvm.my.id/\"")
+            buildConfigField("boolean", "MOCK_API", "false")
+            buildConfigField("String", "ENV_LABEL", "\"\"")
+            resValue("string", "app_name", "Katalog Kursus")
+        }
+    }
+
     buildTypes {
         release {
             optimization {
@@ -30,9 +68,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+        resValues = true
     }
 }
 
@@ -45,7 +86,29 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    // Hilt 2.61 membawa kotlin-metadata-jvm lama; samakan dengan versi Kotlin agar metadata 2.5 terbaca.
+    ksp(libs.kotlin.metadata.jvm)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    // Sesi 3: Networking & REST API
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
+    implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.paging.compose)
+    // Server tiruan di dalam aplikasi hanya untuk flavor dev (BuildConfig.MOCK_API).
+    "devImplementation"(libs.okhttp.mockwebserver)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.paging.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -1,0 +1,59 @@
+package com.alto.katalogkursus.data.repository
+
+import com.alto.katalogkursus.data.auth.SesiManager
+import com.alto.katalogkursus.data.auth.Token
+import com.alto.katalogkursus.data.auth.TokenStore
+import com.alto.katalogkursus.data.remote.api.AuthApi
+import com.alto.katalogkursus.data.remote.dto.LoginRequest
+import com.alto.katalogkursus.data.util.safeCall
+import com.alto.katalogkursus.domain.model.AppResult
+import com.alto.katalogkursus.domain.model.Profil
+import com.alto.katalogkursus.domain.model.map
+import com.alto.katalogkursus.domain.repository.AuthRepository
+import com.alto.katalogkursus.util.KatalogLog
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Created by IntelliJ IDEA.
+ * Project : android-kotlin-training
+ * User: hendisantika
+ * Email: hendisantika@gmail.com
+ * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
+ * Date: 23/12/26
+ * Time: 03.18
+ */
+
+@Singleton
+class AuthRepositoryImpl @Inject constructor(
+    private val api: AuthApi,
+    private val tokenStore: TokenStore,
+    sesiManager: SesiManager,
+) : AuthRepository {
+
+    override val sudahLogin: Flow<Boolean> = tokenStore.sudahLogin
+    override val sesiBerakhir: Flow<Unit> = sesiManager.kedaluwarsa
+
+    override fun sudahLoginSekarang(): Boolean = tokenStore.accessToken() != null
+
+    override suspend fun login(email: String, password: String): AppResult<Unit> =
+        safeCall(TAG) { api.login(LoginRequest(email.trim(), password)) }
+            .map {
+                tokenStore.simpan(Token(it.accessToken, it.refreshToken))
+                KatalogLog.berhasil(TAG, "Login berhasil, token disimpan")
+            }
+
+    override suspend fun logout() {
+        safeCall(TAG) { api.logout() } // boleh gagal: mencabut refresh token di server bila bisa
+        tokenStore.hapus()
+    }
+
+    override suspend fun profil(): AppResult<Profil> =
+        safeCall(TAG) { api.profil() }.map { Profil(id = it.id, nama = it.nama, email = it.email) }
+
+    private companion object {
+        const val TAG = "Auth"
+    }
+}

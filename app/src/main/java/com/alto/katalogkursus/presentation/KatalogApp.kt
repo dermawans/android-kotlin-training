@@ -1,0 +1,173 @@
+package com.alto.katalogkursus.presentation
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.alto.katalogkursus.R
+import com.alto.katalogkursus.presentation.artikel.ArtikelRoute
+import com.alto.katalogkursus.presentation.artikel.DetailArtikelRoute
+import com.alto.katalogkursus.presentation.beranda.BerandaRoute
+import com.alto.katalogkursus.presentation.detail.DetailRoute
+import com.alto.katalogkursus.presentation.form.FormPendaftaranRoute
+import com.alto.katalogkursus.presentation.login.LoginRoute
+import com.alto.katalogkursus.presentation.navigation.Beranda
+import com.alto.katalogkursus.presentation.navigation.DaftarArtikel
+import com.alto.katalogkursus.presentation.navigation.Detail
+import com.alto.katalogkursus.presentation.navigation.DetailArtikel
+import com.alto.katalogkursus.presentation.navigation.FormPendaftaran
+import com.alto.katalogkursus.presentation.navigation.Login
+import com.alto.katalogkursus.presentation.navigation.Profil
+import com.alto.katalogkursus.presentation.profil.ProfilRoute
+import kotlinx.coroutines.launch
+
+/**
+ * Created by IntelliJ IDEA.
+ * Project : android-kotlin-training
+ * User: hendisantika
+ * Email: hendisantika@gmail.com
+ * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
+ * Date: 22/12/26
+ * Time: 06.13
+ */
+
+/** Tujuan utama di bottom bar. */
+private enum class Tab(val route: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    BERANDA(Beranda, R.string.tab_beranda, R.drawable.ic_home),
+    ARTIKEL(DaftarArtikel, R.string.tab_artikel, R.drawable.ic_article),
+    PROFIL(Profil, R.string.tab_profil, R.drawable.ic_person),
+}
+
+@Composable
+fun KatalogApp(
+    modifier: Modifier = Modifier,
+    nav: NavHostController = rememberNavController(),
+    appViewModel: KatalogAppViewModel = hiltViewModel(),
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+
+    // Belum login → mulai dari Login. Dihitung sekali agar graph tidak dibuat ulang saat status berubah.
+    val startDestination: Any = remember { if (appViewModel.sudahLoginAwal) Beranda else Login }
+
+    // Refresh token gagal (slide 59): satu Snackbar + kembali ke Login dengan back stack dibersihkan.
+    LaunchedEffect(Unit) {
+        appViewModel.sesiBerakhir.collect {
+            nav.navigate(Login) { popUpTo(nav.graph.id) { inclusive = true } }
+            snackbar.showSnackbar(resources.getString(R.string.sesi_berakhir))
+        }
+    }
+
+    val entry by nav.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val tampilkanBottomBar = Tab.entries.any { destination?.hasRoute(it.route::class) == true }
+
+    Scaffold(
+        modifier = modifier,
+        // Inset ditangani Scaffold di tiap layar; Scaffold luar hanya menyediakan bottom bar & Snackbar.
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (tampilkanBottomBar) {
+                NavigationBar {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = destination?.hasRoute(tab.route::class) == true,
+                            onClick = {
+                                nav.navigate(tab.route) {
+                                    // Beranda selalu menjadi dasar back stack setelah login.
+                                    popUpTo<Beranda> { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = nav,
+            startDestination = startDestination,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        ) {
+            composable<Login> {
+                LoginRoute(
+                    onBerhasil = {
+                        nav.navigate(Beranda) {
+                            popUpTo<Login> { inclusive = true } // tombol Back tidak kembali ke Login
+                        }
+                    },
+                )
+            }
+            composable<Beranda> {
+                BerandaRoute(
+                    onBukaDetail = { id -> nav.navigate(Detail(id)) },
+                    onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                )
+            }
+            composable<Detail> {
+                DetailRoute(
+                    onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                    onKembali = nav::navigateUp,
+                )
+            }
+            composable<FormPendaftaran> {
+                FormPendaftaranRoute(
+                    onTerdaftar = { judul ->
+                        scope.launch { snackbar.showSnackbar(resources.getString(R.string.pendaftaran_berhasil, judul)) }
+                        // Kembali ke Beranda: buang Detail & Form dari back stack.
+                        nav.navigate(Beranda) {
+                            popUpTo<Beranda> { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    onKembali = nav::navigateUp,
+                )
+            }
+            composable<DaftarArtikel> {
+                ArtikelRoute(onBukaArtikel = { id -> nav.navigate(DetailArtikel(id)) })
+            }
+            composable<DetailArtikel> {
+                DetailArtikelRoute(onKembali = nav::navigateUp)
+            }
+            composable<Profil> {
+                ProfilRoute(
+                    onKlikKursus = { id -> nav.navigate(Detail(id)) },
+                    onKeluar = { nav.navigate(Login) { popUpTo(nav.graph.id) { inclusive = true } } },
+                )
+            }
+        }
+    }
+}

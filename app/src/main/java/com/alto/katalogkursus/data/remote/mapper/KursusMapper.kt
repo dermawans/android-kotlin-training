@@ -1,0 +1,32 @@
+package com.alto.katalogkursus.data.remote.mapper
+
+import com.alto.katalogkursus.data.remote.dto.KursusDto
+import com.alto.katalogkursus.data.remote.dto.PendaftaranRequest
+import com.alto.katalogkursus.domain.model.Kursus
+import com.alto.katalogkursus.domain.model.Pendaftaran
+
+/**
+ * Created by IntelliJ IDEA.
+ * Project : android-kotlin-training
+ * User: hendisantika
+ * Email: hendisantika@gmail.com
+ * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
+ * Date: 23/12/26
+ * Time: 03.31
+ */
+
+fun KursusDto.toDomain(): Kursus = Kursus(
+    id = id,
+    judul = judul,
+    kategori = kategori,
+    jumlahMateri = jumlahMateri,
+    level = level,
+    harga = harga,
+    // Server lama kadang tidak mengirim harga_normal → anggap tidak ada diskon.
+    hargaNormal = maxOf(hargaNormal, harga),
+    peserta = peserta,
+    deskripsi = deskripsi,
+)
+
+fun Pendaftaran.toRequest(): PendaftaranRequest = PendaftaranRequest(nama = nama, email = email, level = level)

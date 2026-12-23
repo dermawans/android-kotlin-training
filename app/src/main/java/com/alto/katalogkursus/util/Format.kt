@@ -2,6 +2,9 @@ package com.alto.katalogkursus.util
 
 
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -15,8 +18,15 @@ import java.util.Locale
  * Time: 06.10
  */
 
-private val rupiah: NumberFormat = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID")).apply {
+private val idLocale: Locale = Locale.forLanguageTag("id-ID")
+
+private val rupiah: NumberFormat = NumberFormat.getCurrencyInstance(idLocale).apply {
     maximumFractionDigits = 0
 }
 
+private val formatTanggal: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", idLocale)
+
 fun Long.toRupiah(): String = rupiah.format(this)
+
+fun Instant.keTanggalLokal(zone: ZoneId = ZoneId.systemDefault()): String =
+    atZone(zone).format(formatTanggal)

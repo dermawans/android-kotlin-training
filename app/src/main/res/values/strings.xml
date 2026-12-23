@@ -1,7 +1,8 @@
 <resources>
-    <string name="app_name">Katalog Kursus</string>
+    <!-- app_name dibuat per flavor lewat resValue di app/build.gradle.kts -->
 
     <!-- Beranda -->
+    <string name="judul_beranda">Katalog Kursus</string>
     <string name="label_cari">Cari kursus</string>
     <string name="cd_cari">Cari kursus</string>
     <string name="cd_tutup_cari">Tutup pencarian</string>
@@ -45,4 +46,61 @@
 
     <!-- Tablet -->
     <string name="pilih_kursus">Pilih kursus untuk melihat detail</string>
+
+    <!-- Navigasi & Profil -->
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_profil">Profil</string>
+    <string name="judul_profil">Profil</string>
+    <string name="nama_peserta">Peserta Training</string>
+    <string name="jumlah_favorit">%1$d kursus favorit</string>
+    <string name="kursus_favorit">Kursus favorit</string>
+    <string name="favorit_kosong">Belum ada kursus favorit. Ketuk ikon hati di detail kursus.</string>
+    <string name="kursus_tidak_ditemukan">Kursus tidak ditemukan</string>
+
+    <!-- Error pendaftaran -->
+    <string name="error_sudah_terdaftar">Email ini sudah terdaftar di kursus tersebut</string>
+    <string name="error_jaringan">Periksa koneksi internet Anda</string>
+    <string name="error_umum">Terjadi kesalahan, silakan coba lagi</string>
+
+    <!-- Error jaringan & API (Sesi 3, slide 83) -->
+    <string name="error_timeout">Koneksi lambat, permintaan terlalu lama</string>
+    <string name="error_tidak_berwenang">Sesi Anda berakhir, silakan login kembali</string>
+    <string name="error_akses_ditolak">Anda tidak memiliki akses ke fitur ini</string>
+    <string name="error_tidak_ditemukan">Data tidak ditemukan atau sudah dihapus</string>
+    <string name="error_data_tidak_valid">Periksa kembali isian Anda</string>
+    <string name="error_server">Server sedang bermasalah, coba beberapa saat lagi</string>
+    <string name="error_parsing">Data dari server tidak dapat dibaca</string>
+
+    <!-- Login (Sesi 3) -->
+    <string name="judul_login">Masuk</string>
+    <string name="subjudul_login">Masuk untuk melanjutkan belajar</string>
+    <string name="label_password">Password</string>
+    <string name="tombol_masuk">Masuk</string>
+    <string name="login_gagal">Email atau password salah</string>
+    <string name="error_email_wajib">Email wajib diisi</string>
+    <string name="error_password_min">Password minimal 8 karakter</string>
+    <string name="cd_tampilkan_password">Tampilkan password</string>
+    <string name="cd_sembunyikan_password">Sembunyikan password</string>
+    <string name="info_akun_latihan">Akun latihan: peserta@contoh.id / rahasia123</string>
+    <string name="sesi_berakhir">Sesi berakhir, silakan login kembali</string>
+
+    <!-- Profil & logout (Sesi 3) -->
+    <string name="tombol_keluar">Keluar</string>
+    <string name="dialog_keluar_judul">Keluar dari akun?</string>
+    <string name="dialog_keluar_isi">Anda perlu login kembali untuk melihat kursus dan artikel.</string>
+    <string name="dialog_keluar_batal">Batal</string>
+
+    <!-- Artikel (Sesi 3) -->
+    <string name="tab_artikel">Artikel</string>
+    <string name="judul_artikel">Artikel</string>
+    <string name="label_cari_artikel">Cari artikel</string>
+    <string name="cd_hapus_cari">Hapus pencarian</string>
+    <string name="artikel_kosong">Belum ada artikel</string>
+    <string name="artikel_tidak_ditemukan">Tidak ada artikel untuk \"%1$s\"</string>
+    <string name="info_artikel">%1$s · %2$s</string>
+    <string name="judul_detail_artikel">Detail Artikel</string>
+    <string name="tombol_coba_lagi">Coba lagi</string>
+    <string name="gagal_muat_halaman">Gagal memuat halaman berikutnya</string>
+    <string name="refresh_gagal">Gagal memperbarui: %1$s</string>
+    <string name="banner_offline">Anda sedang offline. Menampilkan data terakhir.</string>
 </resources>
